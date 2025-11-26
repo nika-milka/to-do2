@@ -1,14 +1,13 @@
-version: '3.8'
-
+version: '3'
 services:
   backend:
     build: ./backend
     ports:
       - "5000:5000"
+    environment:
+      - FLASK_ENV=production
     volumes:
       - todo-data:/data
-    networks:
-      - todo-network
 
   frontend:
     build: ./frontend
@@ -16,14 +15,17 @@ services:
       - "3000:3000"
     environment:
       - BACKEND_URL=http://backend:5000
+      - FLASK_ENV=production
     depends_on:
       - backend
-    networks:
-      - todo-network
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
 
 volumes:
   todo-data:
-
-networks:
-  todo-network:
-    driver: bridge
